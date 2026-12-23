@@ -415,6 +415,17 @@ class Test_StreamWriter(unittest.TestCase):
         wr.write('abcd')
         self.assertEqual(s.getvalue(), b'abcd')
 
+    def test_dealloc_with_pending(self):
+        # gh-164245: the pending character was leaked when the writer was
+        # deallocated without being reset (detected by regrtest -R).
+        s = io.BytesIO()
+        wr = codecs.getwriter('euc_jis_2004')(s)
+        wr.write('a\u304b')
+        # U+304B can combine with a following U+309A, so it is kept pending.
+        self.assertEqual(s.getvalue(), b'a')
+        del wr
+        self.assertEqual(s.getvalue(), b'a')
+
 class Test_ISO2022(unittest.TestCase):
     def test_g2(self):
         iso2022jp2 = b'\x1b(B:hu4:unit\x1b.A\x1bNi de famille'

@@ -1,0 +1,2 @@
+Fix a memory leak in the :class:`codecs.StreamWriter` of the CJK codecs when
+it is deallocated while a character is still pending.
